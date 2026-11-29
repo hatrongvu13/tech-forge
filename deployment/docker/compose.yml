@@ -1,0 +1,42 @@
+# Hạ tầng chạy thử ở máy: Postgres (mỗi service một DB riêng) + Redis (cache quyền).
+# Chạy: cp .env.example .env  (điền mật khẩu)  rồi  docker compose up -d
+# Mọi cổng chỉ mở cho localhost.
+name: tech-forge
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?đặt POSTGRES_ADMIN_PASSWORD trong .env}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?đặt IDENTITY_DB_PASSWORD trong .env}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?đặt ORDER_DB_PASSWORD trong .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Mật khẩu qua biến môi trường, không ghi vào lệnh hiển thị ở danh sách tiến trình của máy chủ.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?đặt REDIS_PASSWORD trong .env}
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

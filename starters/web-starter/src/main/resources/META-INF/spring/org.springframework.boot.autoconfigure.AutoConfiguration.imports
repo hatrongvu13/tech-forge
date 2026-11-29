@@ -1,1 +1,2 @@
 com.htv.starter.web.WebAutoConfiguration
+com.htv.starter.web.OpenApiAutoConfiguration

@@ -20,6 +20,31 @@ spring:
       port: ${REDIS_PORT:6379}
 
 htv:
+  identity:
+    jwt:
+      issuer: ${IDENTITY_JWT_ISSUER:http://localhost:8080}
+      audience: ${IDENTITY_JWT_AUDIENCE:tech-forge-api}
+      # File JWKS có khóa riêng (Secret). Chỉ khi phát triển mới đặt IDENTITY_JWT_EPHEMERAL_KEY=true.
+      keys-location: ${IDENTITY_JWT_KEYS_LOCATION:}
+      ephemeral-key: ${IDENTITY_JWT_EPHEMERAL_KEY:false}
+    bootstrap:
+      admin-username: ${IDENTITY_BOOTSTRAP_ADMIN_USERNAME:admin}
+      # Chỉ dùng lần đầu khi chưa có người dùng nào. Không có giá trị mặc định.
+      admin-password: ${IDENTITY_BOOTSTRAP_ADMIN_PASSWORD:}
+    catalog:
+      # CHỈ phát triển (không có mTLS): tin tên service trong yêu cầu đăng ký quyền. Cấm ở profile prod.
+      trust-request-body: ${IDENTITY_CATALOG_TRUST_REQUEST_BODY:false}
+  security:
+    public-paths:
+      - /actuator/health/**
+      - /actuator/info
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-ui.html
+      - /api/v1/auth/login
+      - /api/v1/auth/refresh
+      - /api/v1/auth/logout
+      - /.well-known/jwks.json
   grpc:
     server:
       port: ${IDENTITY_GRPC_PORT:9090}

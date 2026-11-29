@@ -32,6 +32,11 @@
             <groupId>com.htv</groupId>
             <artifactId>security-starter</artifactId>
         </dependency>
+        <!-- Kênh gRPC tới identity (GrpcChannelFactory, deadline mặc định, PermissionProvider fail-closed). -->
+        <dependency>
+            <groupId>com.htv</groupId>
+            <artifactId>grpc-starter</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.htv</groupId>
             <artifactId>tracing-starter</artifactId>

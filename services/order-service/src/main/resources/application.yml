@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${ORDER_DB_URL:jdbc:postgresql://localhost:5432/orders}
+    username: ${ORDER_DB_USER:orders}
+    # Không đặt mặc định cho mật khẩu: truyền bằng biến môi trường.
+    password: ${ORDER_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # SQL (Flyway) là nguồn chính. Hibernate chỉ kiểm tra entity khớp lược đồ.
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      # Mật khẩu Redis: đặt biến môi trường SPRING_DATA_REDIS_PASSWORD (không ghi vào file).
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Lấy khóa công khai từ identity (tải lúc có request đầu tiên, nên khởi động không cần identity chạy).
+          jwk-set-uri: ${IDENTITY_JWKS_URI:http://localhost:8080/.well-known/jwks.json}
+          # Có jwk-set-uri thì issuer-uri chỉ dùng để kiểm claim iss, không gọi khám phá.
+          issuer-uri: ${IDENTITY_JWT_ISSUER:http://localhost:8080}
+          jws-algorithms: ES256
+          audiences: ${IDENTITY_JWT_AUDIENCE:tech-forge-api}
+
+server:
+  port: ${ORDER_HTTP_PORT:8081}
+
+htv:
+  grpc:
+    server:
+      port: ${ORDER_GRPC_PORT:9091}
+    client:
+      channels:
+        identity:
+          # Dùng để hỏi quyền khi cache Redis thiếu và để đăng ký danh mục quyền.
+          address: ${IDENTITY_GRPC_ADDRESS:localhost:9090}

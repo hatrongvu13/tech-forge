@@ -6,6 +6,7 @@ import com.htv.identity.domain.model.identity.UserEntity;
 import com.htv.identity.domain.repository.IamReferenceRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
@@ -28,6 +29,12 @@ class JpaIamReferenceRepository implements IamReferenceRepository {
     @Override
     public boolean permissionExists(UUID permissionId) {
         return exists(PermissionEntity.class, permissionId);
+    }
+
+    @Override
+    public Optional<UUID> findRoleIdByCode(String code) {
+        return em.createQuery("select r.id from RoleEntity r where r.code = :code", UUID.class)
+                .setParameter("code", code).getResultStream().findFirst();
     }
 
     private <T> boolean exists(Class<T> type, UUID id) {

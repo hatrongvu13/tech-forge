@@ -6,6 +6,10 @@ import com.htv.shared.common.ErrorCode;
 public enum IdentityErrorCode implements ErrorCode {
 
     INVALID_ASSIGNMENT_PERIOD("IDENTITY-4001", "Invalid assignment period", 400, 3),
+    /** Dùng chung cho sai tên, sai mật khẩu, tài khoản bị khóa/tắt: không cho biết lý do (chống dò tài khoản). */
+    INVALID_CREDENTIALS("IDENTITY-4011", "Invalid username or password", 401, 16),
+    INVALID_REFRESH_TOKEN("IDENTITY-4012", "Invalid or expired refresh token", 401, 16),
+    TOO_MANY_LOGIN_ATTEMPTS("IDENTITY-4291", "Too many failed attempts, try again later", 429, 8),
     USER_NOT_FOUND("IDENTITY-4041", "User not found", 404, 5),
     ROLE_NOT_FOUND("IDENTITY-4042", "Role not found", 404, 5),
     PERMISSION_NOT_FOUND("IDENTITY-4043", "Permission not found", 404, 5),
