@@ -19,5 +19,8 @@ public interface PermissionCatalogRepository {
     /** Các quyền đang {@code active} của một service. */
     List<PermissionEntity> findActiveByService(String serviceName);
 
+    /** Mọi quyền (cả đã tắt) sắp theo mã; {@code serviceName} null = mọi service. */
+    List<PermissionEntity> findAll(String serviceName);
+
     PermissionEntity save(PermissionEntity permission);
 }

@@ -78,7 +78,7 @@ public class RefreshTokenUseCase {
         String next = RefreshTokens.generate();
         tokens.save(UserTokenEntity.issue(session.getId(), TokenType.REFRESH, RefreshTokens.hash(next),
                 session.getExpiresAt()));
-        AccessTokenIssuer.IssuedAccessToken access = accessTokens.issue(user.getId(), session.getId());
+        AccessTokenIssuer.IssuedAccessToken access = accessTokens.issue(user.getId(), session.getId(), session.getAmr());
         return new TokenPair(access.value(), access.expiresAt(), next, session.getExpiresAt());
     }
 

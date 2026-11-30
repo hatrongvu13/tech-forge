@@ -32,4 +32,11 @@ class JpaRolePermissionRepository implements RolePermissionRepository {
         return em.createQuery("delete from RolePermissionEntity rp where rp.roleId = :r and rp.permissionId = :p")
                 .setParameter("r", roleId).setParameter("p", permissionId).executeUpdate();
     }
+
+    @Override
+    public int deleteAllOfRole(UUID roleId) {
+        em.flush();
+        return em.createQuery("delete from RolePermissionEntity rp where rp.roleId = :r")
+                .setParameter("r", roleId).executeUpdate();
+    }
 }

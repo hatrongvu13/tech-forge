@@ -68,8 +68,15 @@ class AuthUseCasesTest {
             return s;
         });
         when(tokens.save(any())).thenAnswer(i -> i.getArgument(0));
-        when(accessTokens.issue(any(), any())).thenReturn(new IssuedAccessToken("jwt", NOW.plusSeconds(300)));
-        login = new LoginUseCase(users, credentials, sessions, tokens, hasher, accessTokens, limiter, policy, clock);
+        when(accessTokens.issue(any(), any(), any())).thenReturn(new IssuedAccessToken("jwt", NOW.plusSeconds(300)));
+        MfaEngine mfaOff = new MfaEngine(new MfaSettings(false, "Test", Duration.ofMinutes(5), 5, Duration.ofMinutes(10), 10),
+                mock(com.htv.identity.domain.repository.MfaRepository.class),
+                mock(com.htv.identity.domain.repository.UserRoleAssignmentRepository.class),
+                mock(com.htv.identity.application.port.SecretCipher.class),
+                mock(com.htv.identity.application.port.RecoveryCodeHasher.class), clock);
+        login = new LoginUseCase(users, credentials, hasher, limiter,
+                new SessionIssuer(sessions, tokens, accessTokens, policy, clock), mfaOff,
+                mock(com.htv.identity.application.port.MfaChallengeStore.class), clock);
         refresh = new RefreshTokenUseCase(tokens, sessions, users, accessTokens, clock);
     }
 
@@ -90,7 +97,7 @@ class AuthUseCasesTest {
         givenLocalPassword("hash");
         when(hasher.matches("secret-password", "hash")).thenReturn(true);
 
-        TokenPair pair = login.execute(command("alice", "secret-password"));
+        TokenPair pair = login.execute(command("alice", "secret-password")).tokens();
 
         assertThat(pair.accessToken()).isEqualTo("jwt");
         assertThat(pair.refreshToken()).isNotBlank();

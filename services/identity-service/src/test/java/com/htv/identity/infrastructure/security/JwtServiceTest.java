@@ -35,9 +35,10 @@ class JwtServiceTest {
         JwtService service = new JwtService(keys, p.getJwt(), Clock.systemUTC());
         JwtDecoder decoder = new AuthConfiguration().jwtDecoder(keys, p);
 
-        Jwt jwt = decoder.decode(service.issue(user, session).value());
+        Jwt jwt = decoder.decode(service.issue(user, session, "pwd otp").value());
 
         assertThat(jwt.getSubject()).isEqualTo(user.toString());
+        assertThat(jwt.getClaimAsStringList("amr")).containsExactly("pwd", "otp");
         assertThat(jwt.getClaimAsString("sid")).isEqualTo(session.toString());
         assertThat(jwt.getIssuer().toString()).isEqualTo("https://identity.test");
         assertThat(jwt.getAudience()).containsExactly("tech-forge-api");
@@ -58,7 +59,7 @@ class JwtServiceTest {
         AuthProperties p = properties();
         SigningKeys keys = SigningKeys.load(null, true);
         Clock past = Clock.fixed(Instant.now().minus(Duration.ofHours(1)), ZoneOffset.UTC);
-        IssuedAccessToken old = new JwtService(keys, p.getJwt(), past).issue(user, session);
+        IssuedAccessToken old = new JwtService(keys, p.getJwt(), past).issue(user, session, "pwd");
 
         assertThatThrownBy(() -> new AuthConfiguration().jwtDecoder(keys, p).decode(old.value()))
                 .isInstanceOf(org.springframework.security.oauth2.jwt.JwtException.class)
@@ -70,7 +71,7 @@ class JwtServiceTest {
         AuthProperties p = properties();
         SigningKeys attacker = SigningKeys.load(null, true);
         SigningKeys real = SigningKeys.load(null, true);
-        String forged = new JwtService(attacker, p.getJwt(), Clock.systemUTC()).issue(user, session).value();
+        String forged = new JwtService(attacker, p.getJwt(), Clock.systemUTC()).issue(user, session, "pwd").value();
 
         assertThatThrownBy(() -> new AuthConfiguration().jwtDecoder(real, p).decode(forged))
                 .isInstanceOf(org.springframework.security.oauth2.jwt.JwtException.class);
@@ -81,7 +82,7 @@ class JwtServiceTest {
         AuthProperties issuing = properties();
         issuing.getJwt().setAudience("another-api");
         SigningKeys keys = SigningKeys.load(null, true);
-        String token = new JwtService(keys, issuing.getJwt(), Clock.systemUTC()).issue(user, session).value();
+        String token = new JwtService(keys, issuing.getJwt(), Clock.systemUTC()).issue(user, session, "pwd").value();
 
         assertThatThrownBy(() -> new AuthConfiguration().jwtDecoder(keys, properties()).decode(token))
                 .isInstanceOf(JwtValidationException.class);
@@ -92,7 +93,7 @@ class JwtServiceTest {
         AuthProperties issuing = properties();
         issuing.getJwt().setIssuer("https://evil.test");
         SigningKeys keys = SigningKeys.load(null, true);
-        String token = new JwtService(keys, issuing.getJwt(), Clock.systemUTC()).issue(user, session).value();
+        String token = new JwtService(keys, issuing.getJwt(), Clock.systemUTC()).issue(user, session, "pwd").value();
 
         assertThatThrownBy(() -> new AuthConfiguration().jwtDecoder(keys, properties()).decode(token))
                 .isInstanceOf(JwtValidationException.class);

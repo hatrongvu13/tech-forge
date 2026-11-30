@@ -1,6 +1,8 @@
 package com.htv.identity.infrastructure.security;
 
 import com.htv.identity.application.AuthPolicy;
+import com.htv.identity.application.MfaSettings;
+import com.htv.identity.application.port.MfaChallengeStore;
 import com.htv.identity.application.port.LoginAttemptLimiter;
 import com.htv.identity.application.port.PasswordHasher;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -46,6 +48,29 @@ public class AuthConfiguration {
     @Bean
     AuthPolicy authPolicy(AuthProperties properties) {
         return new AuthPolicy(properties.getJwt().getSessionTtl());
+    }
+
+    @Bean
+    MfaSettings mfaSettings(AuthProperties properties) {
+        AuthProperties.Mfa m = properties.getMfa();
+        return new MfaSettings(m.isEnabled(), m.getIssuerName(), m.getChallengeTtl(), m.getMaxAttempts(),
+                m.getEnrollmentTtl(), m.getRecoveryCodeCount());
+    }
+
+    /**
+     * Một bean, hai vai: mã hóa secret TOTP và băm mã khôi phục. MFA tắt thì dùng khóa tạm trong bộ nhớ (không bao giờ
+     * được dùng: mọi API MFA bị chặn trước đó), để không bắt người không dùng MFA phải tạo file khóa.
+     */
+    @Bean
+    MfaCrypto mfaCrypto(AuthProperties properties) {
+        AuthProperties.Mfa m = properties.getMfa();
+        return new MfaCrypto(m.isEnabled() ? MfaKeys.load(m.getKeysLocation(), m.isEphemeralKeys())
+                : MfaKeys.load(null, true));
+    }
+
+    @Bean
+    MfaChallengeStore mfaChallengeStore(StringRedisTemplate redis) {
+        return new RedisMfaChallengeStore(redis);
     }
 
     @Bean

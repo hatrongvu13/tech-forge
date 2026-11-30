@@ -42,6 +42,49 @@ class JpaPermissionQueryRepository implements PermissionQueryRepository {
     }
 
     @Override
+    public Set<String> findHeldPermissionCodes(UUID userId, Instant now) {
+        List<String> codes = em.createQuery("""
+                select distinct p.code
+                from UserRoleAssignmentEntity ur, RolePermissionEntity rp, PermissionEntity p
+                where ur.userId = :userId
+                  and (ur.effectiveTo is null or ur.effectiveTo > :now)
+                  and rp.roleId = ur.roleId
+                  and p.id = rp.permissionId
+                  and p.active = true
+                """, String.class).setParameter("userId", userId).setParameter("now", now).getResultList();
+        return new HashSet<>(codes);
+    }
+
+    @Override
+    public List<SuperAdminGrant> findSuperAdminGrants(Instant now) {
+        return em.createQuery("""
+                select ur.userId, ur.roleId, ur.id
+                from UserRoleAssignmentEntity ur, RolePermissionEntity rp, PermissionEntity p, UserEntity u
+                where rp.roleId = ur.roleId
+                  and p.id = rp.permissionId
+                  and p.code = '*'
+                  and p.active = true
+                  and u.id = ur.userId
+                  and u.status = :active
+                  and ur.effectiveFrom <= :now
+                  and (ur.effectiveTo is null or ur.effectiveTo > :now)
+                """, Object[].class).setParameter("active", UserStatus.ACTIVE).setParameter("now", now)
+                .getResultList().stream()
+                .map(r -> new SuperAdminGrant((UUID) r[0], (UUID) r[1], (UUID) r[2]))
+                .toList();
+    }
+
+    @Override
+    public Set<String> findActivePermissionCodesOfRole(UUID roleId) {
+        List<String> codes = em.createQuery("""
+                select p.code
+                from RolePermissionEntity rp, PermissionEntity p
+                where rp.roleId = :roleId and p.id = rp.permissionId and p.active = true
+                """, String.class).setParameter("roleId", roleId).getResultList();
+        return new HashSet<>(codes);
+    }
+
+    @Override
     public Set<UUID> findUserIdsByRoleId(UUID roleId) {
         List<UUID> ids = em.createQuery("select distinct ur.userId from UserRoleAssignmentEntity ur "
                 + "where ur.roleId = :roleId", UUID.class).setParameter("roleId", roleId).getResultList();

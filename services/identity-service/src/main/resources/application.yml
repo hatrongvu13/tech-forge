@@ -31,6 +31,13 @@ htv:
       admin-username: ${IDENTITY_BOOTSTRAP_ADMIN_USERNAME:admin}
       # Chỉ dùng lần đầu khi chưa có người dùng nào. Không có giá trị mặc định.
       admin-password: ${IDENTITY_BOOTSTRAP_ADMIN_PASSWORD:}
+    mfa:
+      # Mặc định TẮT. Bật thì bắt buộc có file khóa (Secret identity-mfa-keys), tạo bằng gen_mfa_keys.mjs.
+      enabled: ${IDENTITY_MFA_ENABLED:false}
+      issuer-name: ${IDENTITY_MFA_ISSUER_NAME:Tech Forge}
+      keys-location: ${IDENTITY_MFA_KEYS_LOCATION:}
+      # Chỉ khi phát triển: khóa tạm, mọi đăng ký MFA mất tác dụng khi khởi động lại.
+      ephemeral-keys: ${IDENTITY_MFA_EPHEMERAL_KEYS:false}
     catalog:
       # CHỈ phát triển (không có mTLS): tin tên service trong yêu cầu đăng ký quyền. Cấm ở profile prod.
       trust-request-body: ${IDENTITY_CATALOG_TRUST_REQUEST_BODY:false}
@@ -44,6 +51,9 @@ htv:
       - /api/v1/auth/login
       - /api/v1/auth/refresh
       - /api/v1/auth/logout
+      - /api/v1/auth/mfa/verify
+      - /api/v1/auth/mfa/enroll
+      - /api/v1/auth/mfa/enroll/confirm
       - /.well-known/jwks.json
   grpc:
     server:

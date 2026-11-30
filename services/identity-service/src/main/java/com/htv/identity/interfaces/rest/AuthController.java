@@ -1,10 +1,20 @@
 package com.htv.identity.interfaces.rest;
 
+import com.htv.identity.application.dto.LoginResult;
+import com.htv.identity.application.dto.MfaViews;
 import com.htv.identity.application.dto.TokenPair;
+import com.htv.identity.application.port.MfaChallengeStore.Purpose;
 import com.htv.identity.application.usecase.LoginUseCase;
 import com.htv.identity.application.usecase.LogoutUseCase;
+import com.htv.identity.application.usecase.MfaLoginUseCase;
 import com.htv.identity.application.usecase.RefreshTokenUseCase;
+import com.htv.identity.interfaces.rest.AuthDtos.EnrolledLoginResponse;
+import com.htv.identity.interfaces.rest.AuthDtos.EnrollmentResponse;
 import com.htv.identity.interfaces.rest.AuthDtos.LoginRequest;
+import com.htv.identity.interfaces.rest.AuthDtos.LoginResponse;
+import com.htv.identity.interfaces.rest.AuthDtos.MfaChallengeRequest;
+import com.htv.identity.interfaces.rest.AuthDtos.MfaEnrollConfirmRequest;
+import com.htv.identity.interfaces.rest.AuthDtos.MfaVerifyRequest;
 import com.htv.identity.interfaces.rest.AuthDtos.RefreshRequest;
 import com.htv.identity.interfaces.rest.AuthDtos.TokenResponse;
 import com.htv.api.model.BaseResponse;
@@ -20,6 +30,7 @@ import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import org.springframework.http.HttpHeaders;
@@ -54,28 +65,87 @@ class AuthController {
     private final LoginUseCase login;
     private final RefreshTokenUseCase refresh;
     private final LogoutUseCase logout;
+    private final MfaLoginUseCase mfa;
     private final Clock clock;
 
-    AuthController(LoginUseCase login, RefreshTokenUseCase refresh, LogoutUseCase logout, Clock clock) {
+    AuthController(LoginUseCase login, RefreshTokenUseCase refresh, LogoutUseCase logout, MfaLoginUseCase mfa,
+                   Clock clock) {
         this.login = login;
         this.refresh = refresh;
         this.logout = logout;
+        this.mfa = mfa;
         this.clock = clock;
     }
 
     @PostMapping("/login")
     @SecurityRequirements
-    @Operation(summary = "Đăng nhập bằng tên đăng nhập và mật khẩu",
+    @Operation(operationId = "login", summary = "Đăng nhập bằng tên đăng nhập và mật khẩu",
             description = "Sai tên, sai mật khẩu hoặc tài khoản bị tắt đều trả cùng lỗi IDENTITY-4011 (401). "
-                    + "Sai quá 5 lần thì tạm khóa 15 phút (IDENTITY-4291, 429).",
+                    + "Sai quá 5 lần thì tạm khóa 15 phút (IDENTITY-4291, 429). Khi cần MFA: status MFA_REQUIRED "
+                    + "(nhập mã ở /auth/mfa/verify) hoặc MFA_ENROLLMENT_REQUIRED (đăng ký ở /auth/mfa/enroll), kèm "
+                    + "challengeId; chưa có token. MFA của hệ thống tắt thì luôn AUTHENTICATED.",
             parameters = @Parameter(name = CLIENT_HEADER, in = ParameterIn.HEADER, description = CLIENT_DOC,
                     schema = @io.swagger.v3.oas.annotations.media.Schema(allowableValues = {"web", "android"})))
-    ResponseEntity<BaseResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest body,
+    ResponseEntity<BaseResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest body,
                                                       HttpServletRequest request) {
         String channel = channel(request);
-        TokenPair pair = login.execute(new LoginUseCase.Command(body.username(), body.password(), channel,
+        LoginResult result = login.execute(new LoginUseCase.Command(body.username(), body.password(), channel,
                 request.getRemoteAddr(), truncate(request.getHeader(HttpHeaders.USER_AGENT), 500)));
-        return respond(pair, channel);
+        if (result.tokens() != null) {
+            return authenticated(result.tokens(), channel);
+        }
+        LoginResult.MfaPrompt prompt = result.mfa();
+        boolean verify = prompt.purpose() == Purpose.VERIFY;
+        long expiresIn = Math.max(0, Duration.between(clock.instant(), prompt.expiresAt()).toSeconds());
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(ApiResponses.success(
+                new LoginResponse(verify ? "MFA_REQUIRED" : "MFA_ENROLLMENT_REQUIRED", null, null, null, null,
+                        prompt.challengeId(), expiresIn, verify ? List.of("TOTP", "RECOVERY_CODE") : List.of("TOTP"))));
+    }
+
+    @PostMapping("/mfa/verify")
+    @SecurityRequirements
+    @Operation(operationId = "verifyMfa", summary = "Nhập mã MFA sau khi mật khẩu đúng",
+            description = "Gửi challengeId và đúng một trong hai: code (6 số) hoặc recoveryCode; cả hai hay không cái "
+                    + "nào: IDENTITY-4005 (400). Mã sai hoặc đã dùng: IDENTITY-4013 (401), tính vào giới hạn đăng nhập "
+                    + "sai. Bước hết hạn, sai kênh hoặc sai 5 lần: IDENTITY-4014 (401), đăng nhập lại. Phải gửi cùng "
+                    + "X-Client-Type như lúc đăng nhập. MFA tắt: IDENTITY-4046 (404).",
+            parameters = @Parameter(name = CLIENT_HEADER, in = ParameterIn.HEADER, description = CLIENT_DOC,
+                    schema = @io.swagger.v3.oas.annotations.media.Schema(allowableValues = {"web", "android"})))
+    ResponseEntity<BaseResponse<LoginResponse>> verifyMfa(@Valid @RequestBody MfaVerifyRequest body,
+                                                          HttpServletRequest request) {
+        String channel = channel(request);
+        return authenticated(mfa.verify(body.challengeId(), body.code(), body.recoveryCode(), channel), channel);
+    }
+
+    @PostMapping("/mfa/enroll")
+    @SecurityRequirements
+    @Operation(operationId = "beginMfaEnrollmentAtLogin", summary = "Bắt đầu đăng ký MFA trong lúc đăng nhập",
+            description = "Chỉ cho challengeId của MFA_ENROLLMENT_REQUIRED. Trả secret và otpauthUri (vẽ QR) một lần. "
+                    + "Gọi lại thì secret cũ hết tác dụng.",
+            parameters = @Parameter(name = CLIENT_HEADER, in = ParameterIn.HEADER, description = CLIENT_DOC,
+                    schema = @io.swagger.v3.oas.annotations.media.Schema(allowableValues = {"web", "android"})))
+    ResponseEntity<BaseResponse<EnrollmentResponse>> beginEnrollment(@Valid @RequestBody MfaChallengeRequest body,
+                                                                     HttpServletRequest request) {
+        MfaViews.Enrollment e = mfa.beginEnrollment(body.challengeId(), channel(request));
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(ApiResponses.success(new EnrollmentResponse(e.secret(), e.otpauthUri(), e.expiresAt())));
+    }
+
+    @PostMapping("/mfa/enroll/confirm")
+    @SecurityRequirements
+    @Operation(operationId = "confirmMfaEnrollmentAtLogin", summary = "Xác nhận mã đầu tiên, bật MFA và vào hệ thống",
+            description = "Trả token (như đăng nhập) và mã khôi phục (chỉ hiện một lần). Mã sai: IDENTITY-4013 (401). "
+                    + "Chưa bắt đầu hoặc hết hạn đăng ký: IDENTITY-4045 (404).",
+            parameters = @Parameter(name = CLIENT_HEADER, in = ParameterIn.HEADER, description = CLIENT_DOC,
+                    schema = @io.swagger.v3.oas.annotations.media.Schema(allowableValues = {"web", "android"})))
+    ResponseEntity<BaseResponse<EnrolledLoginResponse>> confirmEnrollment(
+            @Valid @RequestBody MfaEnrollConfirmRequest body, HttpServletRequest request) {
+        String channel = channel(request);
+        MfaViews.EnrolledLogin done = mfa.confirmEnrollment(body.challengeId(), body.code(), channel);
+        ResponseEntity<BaseResponse<LoginResponse>> login = authenticated(done.tokens(), channel);
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok().headers(login.getHeaders());
+        return response.body(ApiResponses.success(new EnrolledLoginResponse(login.getBody().getData(),
+                done.recoveryCodes())));
     }
 
     @PostMapping("/refresh")
@@ -107,6 +177,13 @@ class AuthController {
             response.header(HttpHeaders.SET_COOKIE, refreshCookie("", Duration.ZERO).toString());
         }
         return response.body(ApiResponses.success());
+    }
+
+    private ResponseEntity<BaseResponse<LoginResponse>> authenticated(TokenPair pair, String channel) {
+        ResponseEntity<BaseResponse<TokenResponse>> tokens = respond(pair, channel);
+        TokenResponse t = tokens.getBody().getData();
+        return ResponseEntity.ok().headers(tokens.getHeaders()).body(ApiResponses.success(new LoginResponse(
+                "AUTHENTICATED", t.accessToken(), t.tokenType(), t.expiresIn(), t.refreshToken(), null, null, null)));
     }
 
     private ResponseEntity<BaseResponse<TokenResponse>> respond(TokenPair pair, String channel) {

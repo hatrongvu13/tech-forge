@@ -11,4 +11,7 @@ public interface RolePermissionRepository {
 
     /** @return số dòng đã xóa (0 hoặc 1) */
     int delete(UUID roleId, UUID permissionId);
+
+    /** Xóa mọi quyền của role. Trả số dòng đã xóa. */
+    int deleteAllOfRole(UUID roleId);
 }

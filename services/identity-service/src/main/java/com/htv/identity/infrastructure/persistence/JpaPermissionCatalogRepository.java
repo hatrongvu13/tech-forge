@@ -48,6 +48,14 @@ class JpaPermissionCatalogRepository implements PermissionCatalogRepository {
     }
 
     @Override
+    public List<PermissionEntity> findAll(String serviceName) {
+        return serviceName == null
+                ? em.createQuery("select p from PermissionEntity p order by p.code", PermissionEntity.class).getResultList()
+                : em.createQuery("select p from PermissionEntity p where p.serviceName = :s order by p.code",
+                        PermissionEntity.class).setParameter("s", serviceName).getResultList();
+    }
+
+    @Override
     public PermissionEntity save(PermissionEntity permission) {
         em.persist(permission);
         em.flush(); // lỗi unique (hai service tranh cùng một mã) hiện ra ngay

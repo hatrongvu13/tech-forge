@@ -34,7 +34,16 @@ public class AuditLogEntity extends AppendOnlyEntity {
     @Column(name = "ip_address", updatable = false, length = 45)
     private String ipAddress;
 
+    /** Mô tả ngắn của thay đổi (ví dụ "status ACTIVE->LOCKED"). Không bao giờ chứa bí mật. */
+    @Column(name = "detail", updatable = false, length = 500)
+    private String detail;
+
     public static AuditLogEntity of(UUID userId, String action, String entityType, String entityId, String ipAddress) {
+        return of(userId, action, entityType, entityId, ipAddress, null);
+    }
+
+    public static AuditLogEntity of(UUID userId, String action, String entityType, String entityId, String ipAddress,
+                                    String detail) {
         if (action == null || action.isBlank()) {
             throw new IllegalArgumentException("action is required");
         }
@@ -44,6 +53,7 @@ public class AuditLogEntity extends AppendOnlyEntity {
         l.entityType = entityType;
         l.entityId = entityId;
         l.ipAddress = ipAddress;
+        l.detail = detail == null || detail.length() <= 500 ? detail : detail.substring(0, 500);
         return l;
     }
 }

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Ký JWT truy cập (ES256) và công bố JWKS. JWT chỉ có {@code sub, sid, iss, aud, iat, exp, jti}:
+ * Ký JWT truy cập (ES256) và công bố JWKS. JWT chỉ có {@code sub, sid, amr, iss, aud, iat, exp, jti}:
  * không có quyền, không có thông tin cá nhân.
  */
 class JwtService implements AccessTokenIssuer, PublicKeySet {
@@ -37,7 +37,7 @@ class JwtService implements AccessTokenIssuer, PublicKeySet {
     }
 
     @Override
-    public IssuedAccessToken issue(UUID userId, UUID sessionId) {
+    public IssuedAccessToken issue(UUID userId, UUID sessionId, String amr) {
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.getAccessTtl());
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
@@ -45,6 +45,7 @@ class JwtService implements AccessTokenIssuer, PublicKeySet {
                 .audience(List.of(properties.getAudience()))
                 .subject(userId.toString())
                 .claim("sid", sessionId.toString())
+                .claim("amr", List.of(amr.split(" ")))
                 .jwtID(UUID.randomUUID().toString())
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(expiresAt))

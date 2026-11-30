@@ -36,6 +36,10 @@ public class UserEntity extends AuditableEntity {
     @Column(name = "status", nullable = false, length = 20)
     private UserStatus status;
 
+    /** Admin bắt người dùng phải bật MFA. Chỉ có tác dụng khi tính năng MFA của hệ thống bật. */
+    @Column(name = "mfa_required", nullable = false)
+    private boolean mfaRequired;
+
     public static UserEntity register(String username, String email, String phone, String fullName) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("username must not be blank");
@@ -53,6 +57,14 @@ public class UserEntity extends AuditableEntity {
         this.email = blankToNull(email);
         this.phone = blankToNull(phone);
         this.fullName = blankToNull(fullName);
+    }
+
+    public void requireMfa(boolean required) {
+        this.mfaRequired = required;
+    }
+
+    public boolean isDeleted() {
+        return status == UserStatus.DELETED;
     }
 
     public void changeStatus(UserStatus status) {

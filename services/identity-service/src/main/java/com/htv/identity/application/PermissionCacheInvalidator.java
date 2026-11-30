@@ -4,6 +4,7 @@ import com.htv.identity.application.port.PermissionCache;
 import com.htv.identity.domain.event.PermissionCatalogChanged;
 import com.htv.identity.domain.event.RolePermissionsChanged;
 import com.htv.identity.domain.event.UserRolesChanged;
+import com.htv.identity.domain.event.UserStatusChanged;
 import com.htv.identity.domain.repository.PermissionQueryRepository;
 import java.util.Set;
 import java.util.UUID;
@@ -53,6 +54,11 @@ public class PermissionCacheInvalidator {
             LOG.warn("Cannot evict permission cache for user {}: {} (entry expires by TTL)", event.userId(),
                     e.getClass().getSimpleName());
         }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void on(UserStatusChanged event) {
+        on(new UserRolesChanged(event.userId()));
     }
 
     /** Quyền được bật/tắt khi một service đăng ký danh mục: người dùng mang các quyền đó phải tính lại. */

@@ -11,6 +11,7 @@ public class AuthProperties {
     private final Jwt jwt = new Jwt();
     private final Login login = new Login();
     private final Bootstrap bootstrap = new Bootstrap();
+    private final Mfa mfa = new Mfa();
 
     public Jwt getJwt() {
         return jwt;
@@ -22,6 +23,92 @@ public class AuthProperties {
 
     public Bootstrap getBootstrap() {
         return bootstrap;
+    }
+
+    public Mfa getMfa() {
+        return mfa;
+    }
+
+    /** MFA (TOTP). Mặc định tắt toàn hệ thống. */
+    public static class Mfa {
+        private boolean enabled = false;
+        /** Tên hiện trong ứng dụng xác thực. */
+        private String issuerName = "Tech Forge";
+        /**
+         * File JSON chứa khóa mã hóa secret TOTP và khóa HMAC của mã khôi phục (Secret). Bắt buộc khi bật. Tạo bằng
+         * {@code deployment/k8s/tools/gen_mfa_keys.mjs}.
+         */
+        private Resource keysLocation;
+        /** Chỉ cho phát triển: khóa sinh lúc khởi động, MỌI đăng ký MFA mất tác dụng khi khởi động lại. */
+        private boolean ephemeralKeys = false;
+        private Duration challengeTtl = Duration.ofMinutes(5);
+        private int maxAttempts = 5;
+        private Duration enrollmentTtl = Duration.ofMinutes(10);
+        private int recoveryCodeCount = 10;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getIssuerName() {
+            return issuerName;
+        }
+
+        public void setIssuerName(String issuerName) {
+            this.issuerName = issuerName;
+        }
+
+        public Resource getKeysLocation() {
+            return keysLocation;
+        }
+
+        public void setKeysLocation(Resource keysLocation) {
+            this.keysLocation = keysLocation;
+        }
+
+        public boolean isEphemeralKeys() {
+            return ephemeralKeys;
+        }
+
+        public void setEphemeralKeys(boolean ephemeralKeys) {
+            this.ephemeralKeys = ephemeralKeys;
+        }
+
+        public Duration getChallengeTtl() {
+            return challengeTtl;
+        }
+
+        public void setChallengeTtl(Duration challengeTtl) {
+            this.challengeTtl = challengeTtl;
+        }
+
+        public int getMaxAttempts() {
+            return maxAttempts;
+        }
+
+        public void setMaxAttempts(int maxAttempts) {
+            this.maxAttempts = maxAttempts;
+        }
+
+        public Duration getEnrollmentTtl() {
+            return enrollmentTtl;
+        }
+
+        public void setEnrollmentTtl(Duration enrollmentTtl) {
+            this.enrollmentTtl = enrollmentTtl;
+        }
+
+        public int getRecoveryCodeCount() {
+            return recoveryCodeCount;
+        }
+
+        public void setRecoveryCodeCount(int recoveryCodeCount) {
+            this.recoveryCodeCount = recoveryCodeCount;
+        }
     }
 
     public static class Jwt {

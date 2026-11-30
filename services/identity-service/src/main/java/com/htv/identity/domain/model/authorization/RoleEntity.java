@@ -27,6 +27,10 @@ public class RoleEntity extends AuditableEntity {
     @Column(name = "description", length = 500)
     private String description;
 
+    /** Mọi người mang role này phải bật MFA (khi tính năng MFA của hệ thống bật). */
+    @Column(name = "mfa_required", nullable = false)
+    private boolean mfaRequired;
+
     public static RoleEntity create(String code, String name, String description) {
         if (code == null || code.isBlank() || name == null || name.isBlank()) {
             throw new IllegalArgumentException("code and name are required");
@@ -45,5 +49,9 @@ public class RoleEntity extends AuditableEntity {
         }
         this.name = name.trim();
         this.description = description;
+    }
+
+    public void requireMfa(boolean required) {
+        this.mfaRequired = required;
     }
 }

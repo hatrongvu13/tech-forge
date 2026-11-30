@@ -35,8 +35,21 @@ public class UserSessionEntity extends AuditableEntity {
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
+    /** Cách xác thực (RFC 8176), cách nhau bởi dấu cách: "pwd" hoặc "pwd otp". */
+    @Column(name = "amr", nullable = false, length = 50)
+    private String amr = "pwd";
+
     public static UserSessionEntity open(UUID userId, String channel, String ipAddress, String userAgent,
                                          Instant expiresAt) {
+        return open(userId, channel, ipAddress, userAgent, expiresAt, "pwd");
+    }
+
+    /** @param amr cách xác thực, ví dụ "pwd" hay "pwd otp" */
+    public static UserSessionEntity open(UUID userId, String channel, String ipAddress, String userAgent,
+                                         Instant expiresAt, String amr) {
+        if (amr == null || !amr.matches("[a-z]+( [a-z]+)*") || amr.length() > 50) {
+            throw new IllegalArgumentException("amr must be space-separated lowercase method names");
+        }
         if (userId == null || expiresAt == null) {
             throw new IllegalArgumentException("userId and expiresAt are required");
         }
@@ -46,6 +59,7 @@ public class UserSessionEntity extends AuditableEntity {
         s.ipAddress = ipAddress;
         s.userAgent = userAgent;
         s.expiresAt = expiresAt;
+        s.amr = amr;
         return s;
     }
 
