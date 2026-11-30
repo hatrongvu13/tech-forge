@@ -85,7 +85,7 @@ clients/
 
 1. Phân trang bằng con trỏ (keyset), không dùng offset.
 2. Chọn trường (`fields=`) để không trả dữ liệu thừa.
-3. ETag + `If-None-Match` cho danh sách và chi tiết (trả 304).
+3. ~~ETag + `If-None-Match` cho danh sách và chi tiết (trả 304).~~ Bỏ sau khi đo (U3, `do-hieu-nang.md` mục 4): phản hồi đã nén chỉ ~700 byte nên 304 gần như không lợi, và API có xác thực giữ `no-store`.
 4. Nén brotli/gzip, HTTP/2 giữa client và Gateway.
 5. Chỉ mục DB đúng cho truy vấn danh sách.
 6. Hiện dữ liệu cũ trước, làm mới sau (client).
@@ -98,6 +98,9 @@ Chỉ khi đo thật (mốc U4) thấy một trong các điều sau:
 - Có một API dùng cho dữ liệu rất lớn.
 
 Lúc đó chỉ đổi **từng API đó**, không đổi cả hệ thống.
+
+**Kết quả U4 (đã đo):** với API danh sách, gRPC + gzip không nhanh hơn REST HTTP/2 + gzip (chênh dưới 0,5 ms ở kết nối ấm
+trên mạng thật, thua nửa RTT ở kết nối lạnh). Giữ REST. Chi tiết và giới hạn: `u4-grpc-vs-rest.md`.
 
 ## 6. Ngân sách hiệu năng (đo thật, không đoán)
 
