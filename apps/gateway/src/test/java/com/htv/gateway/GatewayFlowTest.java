@@ -58,11 +58,13 @@ import reactor.core.publisher.Mono;
 class GatewayFlowTest {
 
     private static final int PORT = freePort();
+    private static final int MANAGEMENT_PORT = freePort();
     private static final ECKey KEY = generate();
 
     @DynamicPropertySource
     static void port(DynamicPropertyRegistry registry) {
         registry.add("server.port", () -> PORT);
+        registry.add("management.server.port", () -> MANAGEMENT_PORT);
     }
 
     @Autowired
@@ -254,6 +256,57 @@ class GatewayFlowTest {
                 .exchange().expectStatus().isEqualTo(503).expectBody().jsonPath("$.code").isEqualTo("COMMON-5030");
     }
 
+    /**
+     * Dùng HttpClient của JDK vì nó không tự giải nén (WebTestClient/Reactor Netty có thể giải nén và bỏ header
+     * Content-Encoding, làm mất bằng chứng).
+     */
+    @Test
+    void largeJsonIsCompressedForClientsThatAcceptGzipAndSmallJsonIsNot() throws Exception {
+        String auth = "Bearer " + valid();
+        java.net.http.HttpClient http = java.net.http.HttpClient.newHttpClient();
+        java.util.function.Function<String, java.net.http.HttpResponse<byte[]>> get = path -> {
+            try {
+                return http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + PORT + path))
+                        .header("Authorization", auth).header("Accept-Encoding", "gzip").build(),
+                        java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+
+        for (String path : new String[] {"/proxied/big", "/proxied/big-chunked"}) { // có và không có Content-Length
+        var big = get.apply(path);
+        assertThat(big.headers().allValues("Content-Encoding")).as(path).containsExactly("gzip"); // đúng một lần, không nén hai lớp
+        assertThat(big.body().length).isLessThan(Echo.BIG.length() / 5); // lặp lại nhiều nên nén rất tốt
+        try (var in = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(big.body()))) {
+            assertThat(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).isEqualTo(Echo.BIG);
+        }
+        }
+
+        // Phản hồi lỗi của chính Gateway nhỏ và có độ dài biết trước: không nén.
+        var small = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + PORT + "/proxied/big"))
+                .header("Accept-Encoding", "gzip").build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(small.statusCode()).isEqualTo(401);
+        assertThat(small.headers().firstValue("Content-Encoding")).isEmpty();
+    }
+
+    @Test
+    void kubernetesProbesWorkWithoutAJwtOnTheManagementPort() throws Exception {
+        java.net.http.HttpClient http = java.net.http.HttpClient.newHttpClient();
+        for (String probe : new String[] {"liveness", "readiness"}) {
+            var response = http.send(java.net.http.HttpRequest.newBuilder(
+                    java.net.URI.create("http://localhost:" + MANAGEMENT_PORT + "/actuator/health/" + probe)).build(),
+                    java.net.http.HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as(probe).isEqualTo(200);
+            assertThat(response.body()).contains("UP");
+        }
+        // Cổng quản trị chỉ mở health, info, prometheus: không lộ endpoint khác
+        var env = http.send(java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + MANAGEMENT_PORT + "/actuator/env")).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(env.statusCode()).isIn(401, 404);
+    }
+
     @Test
     void methodsWithoutARouteGet404() throws Exception {
         client.delete().uri("/api/v1/orders/" + UUID.randomUUID())
@@ -322,6 +375,19 @@ class GatewayFlowTest {
     /** Service giả: trả lại các header nó nhận được. */
     @RestController
     static class Echo {
+
+        static final String BIG = "[" + "\"ORD-ABCDEFGHJK\",".repeat(400) + "\"end\"]";
+
+        @GetMapping(value = "/echo/big", produces = "application/json")
+        String big() {
+            return BIG;
+        }
+
+        /** Cùng nội dung nhưng trả theo luồng: không có Content-Length (chunked), như nhiều phản hồi chuyển tiếp thật. */
+        @GetMapping(value = "/echo/big-chunked", produces = "application/json")
+        reactor.core.publisher.Flux<String> bigChunked() {
+            return reactor.core.publisher.Flux.just(BIG.substring(0, 100), BIG.substring(100));
+        }
 
         @GetMapping({"/echo/headers", "/public/headers"})
         Map<String, String> headers(@RequestHeader HttpHeaders headers) {

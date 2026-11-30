@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties(prefix = "htv.gateway")
 public record GatewayProperties(
         @DefaultValue({"/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
+                "/api/v1/auth/mfa/verify", "/api/v1/auth/mfa/enroll", "/api/v1/auth/mfa/enroll/confirm",
                 "/.well-known/jwks.json"}) List<String> publicPaths,
         @DefaultValue Permissions permissions) {
 
