@@ -35,4 +35,14 @@
         <module>apps/gateway</module>
         <module>services</module>
     </modules>
+
+    <profiles>
+        <!-- Thí nghiệm đo hiệu năng (U4). Không nằm trong build thường: mvn -Pperf ... -pl experiments/grpc-vs-rest -am -->
+        <profile>
+            <id>perf</id>
+            <modules>
+                <module>experiments/grpc-vs-rest</module>
+            </modules>
+        </profile>
+    </profiles>
 </project>

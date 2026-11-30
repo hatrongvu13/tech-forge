@@ -56,7 +56,7 @@ public class OrderController {
 
     @GetMapping
     @RequirePermission(value = "order:read", description = "Xem danh sách và chi tiết đơn hàng")
-    @Operation(summary = "Danh sách đơn, mới nhất trước",
+    @Operation(operationId = "listOrders", summary = "Danh sách đơn, mới nhất trước",
             description = "Phân trang theo con trỏ: gửi lại nguyên văn nextCursor của trang trước làm cursor. "
                     + "nextCursor rỗng là trang cuối. limit mặc định 20, tối đa 100. Cần quyền order:read.")
     public BaseResponse<CursorPage<OrderView>> list(
@@ -67,14 +67,14 @@ public class OrderController {
 
     @GetMapping("/{id}")
     @RequirePermission("order:read")
-    @Operation(summary = "Chi tiết một đơn", description = "Cần quyền order:read. Không có đơn: ORDER-4041 (404).")
+    @Operation(operationId = "getOrder", summary = "Chi tiết một đơn", description = "Cần quyền order:read. Không có đơn: ORDER-4041 (404).")
     public BaseResponse<OrderView> get(@PathVariable UUID id) {
         return ApiResponses.success(get.execute(id));
     }
 
     @PostMapping
     @RequirePermission(value = "order:create", description = "Tạo đơn hàng")
-    @Operation(summary = "Tạo đơn", description = "Cần quyền order:create. Trả 201 kèm đơn vừa tạo. "
+    @Operation(operationId = "createOrder", summary = "Tạo đơn", description = "Cần quyền order:create. Trả 201 kèm đơn vừa tạo. "
             + "Không tự thử lại: tạo đơn chưa an toàn để lặp lại.")
     @ResponseStatus(HttpStatus.CREATED)
     public BaseResponse<OrderView> create(@Valid @RequestBody CreateOrderRequest body,

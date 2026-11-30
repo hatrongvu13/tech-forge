@@ -54,11 +54,12 @@ public class OpenApiAutoConfiguration {
     @Bean
     OpenApiCustomizer standardErrorResponses() {
         return openApi -> {
-            Schema<?> error = new Schema<>().type("object")
-                    .addProperty("traceId", new Schema<>().type("string").description("Mã truy vết, gửi kèm khi báo lỗi"))
-                    .addProperty("code", new Schema<>().type("string").description("Mã lỗi, ví dụ COMMON-4030"))
-                    .addProperty("message", new Schema<>().type("string"))
-                    .addProperty("data", new Schema<>().nullable(true).description("Luôn rỗng khi lỗi"));
+            // OpenAPI 3.1: kiểu khai báo bằng addType (setType kiểu cũ không được ghi ra)
+            Schema<?> error = typed("object", null)
+                    .addProperty("traceId", typed("string", "Mã truy vết, gửi kèm khi báo lỗi"))
+                    .addProperty("code", typed("string", "Mã lỗi, ví dụ COMMON-4030"))
+                    .addProperty("message", typed("string", null))
+                    .addProperty("data", typed("null", "Luôn rỗng khi lỗi"));
             error.setRequired(List.of("code", "message"));
             if (openApi.getComponents() == null) {
                 openApi.setComponents(new Components());
@@ -97,5 +98,13 @@ public class OpenApiAutoConfiguration {
                 }
             }
         });
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Schema typed(String type, String description) {
+        Schema<?> schema = new Schema<>();
+        schema.addType(type);
+        schema.setDescription(description);
+        return schema;
     }
 }
