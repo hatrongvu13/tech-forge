@@ -1,0 +1,35 @@
+{
+  "$comment": "Nguồn duy nhất cho màu, khoảng cách, cỡ chữ. Sinh CSS cho web bằng tools/gen_tokens.py; Android sinh Kotlin từ file này ở mốc U2.",
+  "color": {
+    "light": {
+      "background": "#f6f7f9",
+      "surface": "#ffffff",
+      "text": "#14181f",
+      "textMuted": "#566070",
+      "border": "#d5dae1",
+      "primary": "#1457d6",
+      "onPrimary": "#ffffff",
+      "danger": "#b3261e",
+      "onDanger": "#ffffff",
+      "success": "#1b7a3a",
+      "focus": "#0b3fa8"
+    },
+    "dark": {
+      "background": "#0f1217",
+      "surface": "#181d25",
+      "text": "#eceff4",
+      "textMuted": "#a3adbd",
+      "border": "#2b3340",
+      "primary": "#7ba7ff",
+      "onPrimary": "#0a1226",
+      "danger": "#ff8a80",
+      "onDanger": "#2a0a07",
+      "success": "#6fd28d",
+      "focus": "#a9c4ff"
+    }
+  },
+  "space": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32 },
+  "radius": { "sm": 6, "md": 10 },
+  "fontSize": { "sm": 13, "md": 16, "lg": 20, "xl": 28 },
+  "touchTarget": 44
+}

@@ -1,6 +1,135 @@
 {
   "components": {
     "schemas": {
+      "AssignRoleRequest": {
+        "properties": {
+          "from": {
+            "description": "Bắt đầu hiệu lực; bỏ trống là ngay bây giờ",
+            "format": "date-time",
+            "type": "string"
+          },
+          "roleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "to": {
+            "description": "Hết hiệu lực; bỏ trống là vô thời hạn",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roleId"
+        ],
+        "type": "object"
+      },
+      "AssignmentResponse": {
+        "properties": {
+          "assignmentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "type": "object"
+      },
+      "AuditLogResponse": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorId": {
+            "description": "Người thực hiện",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entityType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ipAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "createdAt",
+          "id"
+        ],
+        "type": "object"
+      },
+      "BaseResponseAssignmentResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AssignmentResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseCursorPageAuditLogResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CursorPageAuditLogResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
       "BaseResponseCursorPageOrderView": {
         "properties": {
           "code": {
@@ -8,6 +137,186 @@
           },
           "data": {
             "$ref": "#/components/schemas/CursorPageOrderView"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseCursorPageUserResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CursorPageUserResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseEnrolledLoginResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnrolledLoginResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseEnrollmentResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnrollmentResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseListPermissionResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionResponse"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseListRoleAssignmentResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoleAssignmentResponse"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseListRoleResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoleResponse"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseListSessionResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SessionResponse"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseLoginResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LoginResponse"
           },
           "message": {
             "type": "string"
@@ -43,6 +352,27 @@
         ],
         "type": "object"
       },
+      "BaseResponseMfaStatusResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MfaStatusResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
       "BaseResponseOrderView": {
         "properties": {
           "code": {
@@ -50,6 +380,48 @@
           },
           "data": {
             "$ref": "#/components/schemas/OrderView"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseRecoveryCodesResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecoveryCodesResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseRoleResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoleResponse"
           },
           "message": {
             "type": "string"
@@ -85,6 +457,48 @@
         ],
         "type": "object"
       },
+      "BaseResponseUserDetailResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserDetailResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BaseResponseUserResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
       "BaseResponseVoid": {
         "properties": {
           "code": {
@@ -104,6 +518,63 @@
         ],
         "type": "object"
       },
+      "ChangePasswordRequest": {
+        "properties": {
+          "currentPassword": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "newPassword": {
+            "description": "12 ký tự trở lên, tối đa 72 byte, không trùng tên đăng nhập",
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "ChangeStatusRequest": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "LOCKED"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "description": "version đọc được ở lần GET trước. Người khác đã sửa: IDENTITY-4094 (409), tải lại rồi thử lại",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CodeRequest": {
+        "properties": {
+          "code": {
+            "description": "Mã 6 số từ ứng dụng xác thực",
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "CreateOrderRequest": {
         "properties": {
           "currency": {
@@ -118,6 +589,105 @@
         "required": [
           "currency",
           "totalAmount"
+        ],
+        "type": "object"
+      },
+      "CreateRoleRequest": {
+        "properties": {
+          "code": {
+            "description": "Chữ hoa, số và dấu gạch dưới, bắt đầu bằng chữ",
+            "maxLength": 64,
+            "minLength": 2,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "mfaRequired": {
+            "description": "Mọi người mang role phải bật MFA (khi hệ thống bật MFA). Mặc định false",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "permissions": {
+            "description": "Mã các quyền cấp cho role (đã có trong danh mục, đang active). Rỗng là hợp lệ",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateUserRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "fullName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "mfaRequired": {
+            "description": "Bắt người dùng bật MFA (chỉ có tác dụng khi hệ thống bật MFA). Mặc định false",
+            "type": "boolean"
+          },
+          "password": {
+            "description": "12 ký tự trở lên, tối đa 72 byte, không trùng tên đăng nhập",
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 100,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "username"
+        ],
+        "type": "object"
+      },
+      "CursorPageAuditLogResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLogResponse"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -141,23 +711,110 @@
         ],
         "type": "object"
       },
+      "CursorPageUserResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserResponse"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "DisableMfaRequest": {
+        "properties": {
+          "code": {
+            "description": "Mã 6 số từ ứng dụng xác thực",
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "password"
+        ],
+        "type": "object"
+      },
+      "EnrolledLoginResponse": {
+        "properties": {
+          "login": {
+            "$ref": "#/components/schemas/LoginResponse"
+          },
+          "recoveryCodes": {
+            "description": "Chỉ hiện một lần. Người dùng phải cất giữ",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "login",
+          "recoveryCodes"
+        ],
+        "type": "object"
+      },
+      "EnrollmentResponse": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "otpauthUri": {
+            "description": "otpauth://, client vẽ thành QR",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Base32, để gõ tay nếu không quét được QR",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiresAt",
+          "otpauthUri",
+          "secret"
+        ],
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
-            "description": "Mã lỗi, ví dụ COMMON-4030"
+            "description": "Mã lỗi, ví dụ COMMON-4030",
+            "type": "string"
           },
           "data": {
-            "description": "Luôn rỗng khi lỗi"
+            "description": "Luôn rỗng khi lỗi",
+            "type": "null"
           },
-          "message": {},
+          "message": {
+            "type": "string"
+          },
           "traceId": {
-            "description": "Mã truy vết, gửi kèm khi báo lỗi"
+            "description": "Mã truy vết, gửi kèm khi báo lỗi",
+            "type": "string"
           }
         },
         "required": [
           "code",
           "message"
-        ]
+        ],
+        "type": "object"
       },
       "LoginRequest": {
         "properties": {
@@ -175,6 +832,75 @@
         "required": [
           "password",
           "username"
+        ],
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "accessToken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "challengeExpiresIn": {
+            "description": "Số giây còn lại của bước MFA",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "challengeId": {
+            "description": "Mã bước MFA, dùng một lần",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresIn": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "methods": {
+            "description": "TOTP, RECOVERY_CODE",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "refreshToken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "AUTHENTICATED",
+              "MFA_REQUIRED",
+              "MFA_ENROLLMENT_REQUIRED"
+            ],
+            "type": "string"
+          },
+          "tokenType": {
+            "enum": [
+              "Bearer"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status"
         ],
         "type": "object"
       },
@@ -211,6 +937,138 @@
           "id",
           "permissions",
           "username"
+        ],
+        "type": "object"
+      },
+      "MfaChallengeRequest": {
+        "properties": {
+          "challengeId": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId"
+        ],
+        "type": "object"
+      },
+      "MfaEnrollConfirmRequest": {
+        "properties": {
+          "challengeId": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId",
+          "code"
+        ],
+        "type": "object"
+      },
+      "MfaRequirementRequest": {
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "version": {
+            "description": "version đọc được ở lần GET trước. Người khác đã sửa: IDENTITY-4094 (409), tải lại rồi thử lại",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "required",
+          "version"
+        ],
+        "type": "object"
+      },
+      "MfaStatusResponse": {
+        "properties": {
+          "confirmedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recoveryCodesLeft": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "required": {
+            "description": "Bị bắt buộc (từ người dùng hay từ role)",
+            "type": "boolean"
+          },
+          "requiredByRoles": {
+            "description": "Mã các role bắt MFA",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "requiredByUser": {
+            "description": "Admin bắt riêng người này",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "NONE",
+              "PENDING",
+              "ACTIVE"
+            ],
+            "type": "string"
+          },
+          "systemEnabled": {
+            "description": "MFA của hệ thống đang bật",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recoveryCodesLeft",
+          "required",
+          "requiredByRoles",
+          "requiredByUser",
+          "state",
+          "systemEnabled"
+        ],
+        "type": "object"
+      },
+      "MfaVerifyRequest": {
+        "properties": {
+          "challengeId": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "code": {
+            "description": "Mã 6 số từ ứng dụng xác thực",
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "recoveryCode": {
+            "description": "Một mã khôi phục, thay cho code",
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId"
         ],
         "type": "object"
       },
@@ -252,6 +1110,63 @@
         ],
         "type": "object"
       },
+      "PasswordRequest": {
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
+      "PermissionResponse": {
+        "properties": {
+          "active": {
+            "description": "false: service không còn khai báo, không có tác dụng",
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serviceName": {
+            "description": "null với quyền đặc biệt *",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "code"
+        ],
+        "type": "object"
+      },
+      "RecoveryCodesResponse": {
+        "properties": {
+          "codes": {
+            "description": "Chỉ hiện một lần. Bộ cũ (nếu có) hết tác dụng",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "codes"
+        ],
+        "type": "object"
+      },
       "RefreshRequest": {
         "properties": {
           "refreshToken": {
@@ -260,6 +1175,202 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ReplacePermissionsRequest": {
+        "properties": {
+          "permissions": {
+            "description": "Tập quyền mới, thay hoàn toàn tập cũ. Rỗng là hợp lệ",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          },
+          "version": {
+            "description": "version đọc được ở lần GET trước. Người khác đã sửa: IDENTITY-4094 (409), tải lại rồi thử lại",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "permissions",
+          "version"
+        ],
+        "type": "object"
+      },
+      "RoleAssignmentResponse": {
+        "properties": {
+          "active": {
+            "description": "Đang hiệu lực lúc đọc",
+            "type": "boolean"
+          },
+          "assignedBy": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignmentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "roleCode": {
+            "description": "null nếu role đã bị xóa",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "roleName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to": {
+            "description": "null là vô thời hạn",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "assignmentId",
+          "from",
+          "roleId"
+        ],
+        "type": "object"
+      },
+      "RoleResponse": {
+        "properties": {
+          "activeUsers": {
+            "description": "Số người đang mang role",
+            "format": "int64",
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mfaRequired": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "systemRole": {
+            "type": "boolean"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activeUsers",
+          "code",
+          "id",
+          "mfaRequired",
+          "name",
+          "permissions",
+          "systemRole",
+          "version"
+        ],
+        "type": "object"
+      },
+      "SessionResponse": {
+        "properties": {
+          "amr": {
+            "description": "Cách xác thực: \"pwd\" hoặc \"pwd otp\"",
+            "type": "string"
+          },
+          "channel": {
+            "description": "web hoặc native",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "description": "Là phiên đang gọi API này",
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ipAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amr",
+          "createdAt",
+          "current",
+          "expiresAt",
+          "id"
+        ],
+        "type": "object"
+      },
+      "SetPasswordRequest": {
+        "properties": {
+          "password": {
+            "description": "12 ký tự trở lên, tối đa 72 byte, không trùng tên đăng nhập",
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
         "type": "object"
       },
       "TokenResponse": {
@@ -288,6 +1399,166 @@
           "accessToken",
           "expiresIn",
           "tokenType"
+        ],
+        "type": "object"
+      },
+      "UpdateProfileRequest": {
+        "properties": {
+          "email": {
+            "description": "Bỏ trống là xóa",
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "fullName": {
+            "description": "Bỏ trống là xóa",
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "description": "Bỏ trống là xóa",
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateRoleRequest": {
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "mfaRequired": {
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "version": {
+            "description": "version đọc được ở lần GET trước. Người khác đã sửa: IDENTITY-4094 (409), tải lại rồi thử lại",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mfaRequired",
+          "name",
+          "version"
+        ],
+        "type": "object"
+      },
+      "UpdateUserRequest": {
+        "properties": {
+          "email": {
+            "description": "Bỏ trống là xóa",
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "fullName": {
+            "description": "Bỏ trống là xóa",
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "description": "Bỏ trống là xóa",
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          },
+          "version": {
+            "description": "version đọc được ở lần GET trước. Người khác đã sửa: IDENTITY-4094 (409), tải lại rồi thử lại",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "UserDetailResponse": {
+        "properties": {
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleAssignmentResponse"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "required": [
+          "roles",
+          "user"
+        ],
+        "type": "object"
+      },
+      "UserResponse": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fullName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mfaRequired": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "LOCKED",
+              "DELETED"
+            ],
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "mfaRequired",
+          "status",
+          "username",
+          "version"
         ],
         "type": "object"
       }
@@ -380,9 +1651,155 @@
         ]
       }
     },
+    "/api/v1/audit-logs": {
+      "get": {
+        "description": "Cần quyền audit:read. Phân trang theo con trỏ như danh sách người dùng. limit mặc định 50, tối đa 200. from gồm, to không gồm.",
+        "operationId": "listAuditLogs",
+        "parameters": [
+          {
+            "description": "Người thực hiện",
+            "in": "query",
+            "name": "actorId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ví dụ User, Role, UserRole, Session",
+            "in": "query",
+            "name": "entityType",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entityId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ví dụ USER_STATUS_CHANGED, MFA_RESET",
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con trỏ của trang trước (chuỗi mờ)",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseCursorPageAuditLogResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Nhật ký kiểm toán, mới nhất trước",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
-        "description": "Sai tên, sai mật khẩu hoặc tài khoản bị tắt đều trả cùng lỗi IDENTITY-4011 (401). Sai quá 5 lần thì tạm khóa 15 phút (IDENTITY-4291, 429).",
+        "description": "Sai tên, sai mật khẩu hoặc tài khoản bị tắt đều trả cùng lỗi IDENTITY-4011 (401). Sai quá 5 lần thì tạm khóa 15 phút (IDENTITY-4291, 429). Khi cần MFA: status MFA_REQUIRED (nhập mã ở /auth/mfa/verify) hoặc MFA_ENROLLMENT_REQUIRED (đăng ký ở /auth/mfa/enroll), kèm challengeId; chưa có token. MFA của hệ thống tắt thì luôn AUTHENTICATED.",
         "operationId": "login",
         "parameters": [
           {
@@ -413,7 +1830,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseTokenResponse"
+                  "$ref": "#/components/schemas/BaseResponseLoginResponse"
                 }
               }
             },
@@ -568,6 +1985,297 @@
         },
         "security": [],
         "summary": "Đăng xuất, thu hồi phiên",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/enroll": {
+      "post": {
+        "description": "Chỉ cho challengeId của MFA_ENROLLMENT_REQUIRED. Trả secret và otpauthUri (vẽ QR) một lần. Gọi lại thì secret cũ hết tác dụng.",
+        "operationId": "beginMfaEnrollmentAtLogin",
+        "parameters": [
+          {
+            "description": "web: refresh nằm trong cookie HttpOnly (không có trong body). android: refresh nằm trong body. Giá trị khác coi như client không rõ.",
+            "in": "header",
+            "name": "X-Client-Type",
+            "schema": {
+              "enum": [
+                "web",
+                "android"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseEnrollmentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "security": [],
+        "summary": "Bắt đầu đăng ký MFA trong lúc đăng nhập",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/enroll/confirm": {
+      "post": {
+        "description": "Trả token (như đăng nhập) và mã khôi phục (chỉ hiện một lần). Mã sai: IDENTITY-4013 (401). Chưa bắt đầu hoặc hết hạn đăng ký: IDENTITY-4045 (404).",
+        "operationId": "confirmMfaEnrollmentAtLogin",
+        "parameters": [
+          {
+            "description": "web: refresh nằm trong cookie HttpOnly (không có trong body). android: refresh nằm trong body. Giá trị khác coi như client không rõ.",
+            "in": "header",
+            "name": "X-Client-Type",
+            "schema": {
+              "enum": [
+                "web",
+                "android"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaEnrollConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseEnrolledLoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "security": [],
+        "summary": "Xác nhận mã đầu tiên, bật MFA và vào hệ thống",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/verify": {
+      "post": {
+        "description": "Gửi challengeId và đúng một trong hai: code (6 số) hoặc recoveryCode; cả hai hay không cái nào: IDENTITY-4005 (400). Mã sai hoặc đã dùng: IDENTITY-4013 (401), tính vào giới hạn đăng nhập sai. Bước hết hạn, sai kênh hoặc sai 5 lần: IDENTITY-4014 (401), đăng nhập lại. Phải gửi cùng X-Client-Type như lúc đăng nhập. MFA tắt: IDENTITY-4046 (404).",
+        "operationId": "verifyMfa",
+        "parameters": [
+          {
+            "description": "web: refresh nằm trong cookie HttpOnly (không có trong body). android: refresh nằm trong body. Giá trị khác coi như client không rõ.",
+            "in": "header",
+            "name": "X-Client-Type",
+            "schema": {
+              "enum": [
+                "web",
+                "android"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseLoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "security": [],
+        "summary": "Nhập mã MFA sau khi mật khẩu đúng",
         "tags": [
           "Auth"
         ]
@@ -739,12 +2447,729 @@
         "tags": [
           "Me"
         ]
+      },
+      "put": {
+        "description": "Thay cả ba trường: bỏ trống là xóa. Email trùng: IDENTITY-4091 (409).",
+        "operationId": "updateMyProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Sửa email, điện thoại, họ tên của mình",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/mfa": {
+      "get": {
+        "description": "Không cần quyền riêng. MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "getMyMfa",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseMfaStatusResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Trạng thái MFA của mình",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/disable": {
+      "post": {
+        "description": "Cần mật khẩu và mã 6 số. Bị bắt buộc (bởi admin hay role): IDENTITY-4033 (403). Mọi phiên khác bị đăng xuất. MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "disableMyMfa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableMfaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Tắt MFA",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/recovery-codes": {
+      "post": {
+        "description": "Cần mã 6 số hiện tại. Bộ cũ hết tác dụng. Chưa bật MFA: IDENTITY-4045 (404). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "regenerateMyRecoveryCodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRecoveryCodesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Tạo bộ mã khôi phục mới",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/totp": {
+      "post": {
+        "description": "Cần mật khẩu: sai thì IDENTITY-4011 (401). Trả secret và otpauthUri (vẽ QR) một lần; gọi lại thì secret cũ hết tác dụng. Đã bật: IDENTITY-4097 (409). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "beginMyMfaEnrollment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseEnrollmentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Bắt đầu bật MFA",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/totp/confirm": {
+      "post": {
+        "description": "Trả mã khôi phục (chỉ hiện một lần). Mọi phiên khác bị đăng xuất. Mã sai: IDENTITY-4013 (401). Chưa bắt đầu hoặc quá 10 phút: IDENTITY-4045 (404). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "confirmMyMfaEnrollment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRecoveryCodesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Xác nhận mã đầu tiên, bật MFA",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "description": "Cần mật khẩu hiện tại; sai: IDENTITY-4011 (401) và tính vào giới hạn đăng nhập sai (IDENTITY-4291). Mật khẩu mới không đạt: IDENTITY-4002 (400). Mọi phiên khác bị đăng xuất, phiên này giữ nguyên.",
+        "operationId": "changeMyPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Đổi mật khẩu của mình",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/sessions": {
+      "get": {
+        "description": "Mới nhất trước.",
+        "operationId": "listMySessions",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Các thiết bị đang đăng nhập",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/sessions/{sessionId}": {
+      "delete": {
+        "description": "Phiên không phải của mình hoặc đã đóng: IDENTITY-4047 (404). Access token của thiết bị đó còn dùng được tối đa 5 phút.",
+        "operationId": "revokeMySession",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Đăng xuất một thiết bị",
+        "tags": [
+          "Me"
+        ]
       }
     },
     "/api/v1/orders": {
       "get": {
         "description": "Phân trang theo con trỏ: gửi lại nguyên văn nextCursor của trang trước làm cursor. nextCursor rỗng là trang cuối. limit mặc định 20, tối đa 100. Cần quyền order:read.",
-        "operationId": "list",
+        "operationId": "listOrders",
         "parameters": [
           {
             "description": "Con trỏ của trang trước (chuỗi mờ)",
@@ -835,7 +3260,7 @@
       },
       "post": {
         "description": "Cần quyền order:create. Trả 201 kèm đơn vừa tạo. Không tự thử lại: tạo đơn chưa an toàn để lặp lại.",
-        "operationId": "create",
+        "operationId": "createOrder",
         "requestBody": {
           "content": {
             "application/json": {
@@ -917,7 +3342,7 @@
     "/api/v1/orders/{id}": {
       "get": {
         "description": "Cần quyền order:read. Không có đơn: ORDER-4041 (404).",
-        "operationId": "get",
+        "operationId": "getOrder",
         "parameters": [
           {
             "in": "path",
@@ -996,6 +3421,1920 @@
           "Orders"
         ]
       }
+    },
+    "/api/v1/permissions": {
+      "get": {
+        "description": "Cần quyền permission:read. Chỉ đọc: mỗi service tự đăng ký quyền của mình khi khởi động. Gồm cả quyền đã tắt (active=false).",
+        "operationId": "listPermissions",
+        "parameters": [
+          {
+            "description": "Chỉ quyền của service này",
+            "in": "query",
+            "name": "service",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListPermissionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Danh mục quyền",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/roles": {
+      "get": {
+        "description": "Cần quyền role:read. Không phân trang (số role nhỏ).",
+        "operationId": "listRoles",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListRoleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Danh sách role kèm quyền",
+        "tags": [
+          "Roles"
+        ]
+      },
+      "post": {
+        "description": "Cần quyền role:create. Chỉ cấp được quyền mà người gọi đang có (IDENTITY-4031, 403), quyền phải có trong danh mục và đang active (IDENTITY-4003, 400). Role không có quyền nào là hợp lệ.",
+        "operationId": "createRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRoleResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Tạo role",
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/v1/roles/{roleId}": {
+      "delete": {
+        "description": "Cần quyền role:delete. Người gọi phải đang có mọi quyền của role: IDENTITY-4031 (403). Còn người mang (kể cả lần gán sắp bắt đầu): IDENTITY-4093 (409). Role hệ thống: IDENTITY-4096 (409).",
+        "operationId": "deleteRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Xóa role không còn ai mang",
+        "tags": [
+          "Roles"
+        ]
+      },
+      "get": {
+        "description": "Cần quyền role:read. Không có: IDENTITY-4042 (404).",
+        "operationId": "getRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRoleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Chi tiết role",
+        "tags": [
+          "Roles"
+        ]
+      },
+      "put": {
+        "description": "Cần quyền role:update. Mã role không đổi. Người gọi phải đang có mọi quyền của role: IDENTITY-4031 (403). Người khác vừa sửa: IDENTITY-4094 (409).",
+        "operationId": "updateRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRoleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Sửa tên, mô tả, bắt buộc MFA",
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/v1/roles/{roleId}/permissions": {
+      "put": {
+        "description": "Cần quyền role:update và đang có mọi quyền cũ lẫn mới: IDENTITY-4031 (403). Quyền phải có trong danh mục và đang active: IDENTITY-4003 (400). Role hệ thống: IDENTITY-4096 (409). Bỏ * làm mất super admin cuối: IDENTITY-4095 (409). Quyền của người mang role cập nhật ngay.",
+        "operationId": "replaceRolePermissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePermissionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseRoleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Thay cả tập quyền của role",
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "description": "Cần quyền user:read. Mới nhất trước. Phân trang theo con trỏ: gửi lại nguyên văn nextCursor làm cursor; nextCursor rỗng là trang cuối. limit mặc định 20, tối đa 100. Không có status thì không gồm người đã xóa.",
+        "operationId": "listUsers",
+        "parameters": [
+          {
+            "description": "Tiền tố tên đăng nhập, email hay họ tên",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ACTIVE, INACTIVE, LOCKED hoặc DELETED",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Chỉ người đang mang role này",
+            "in": "query",
+            "name": "roleId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con trỏ của trang trước (chuỗi mờ)",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Số dòng, 1 đến 100",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseCursorPageUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Tìm người dùng",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "description": "Cần quyền user:create. Người dùng mới chưa có quyền gì cho tới khi được gán role. Trùng tên đăng nhập hoặc email: IDENTITY-4091 (409). Mật khẩu không đạt: IDENTITY-4002 (400).",
+        "operationId": "createUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Tạo người dùng (chưa có role nào)",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}": {
+      "delete": {
+        "description": "Cần quyền user:delete. Trạng thái thành DELETED, lần gán đang hiệu lực kết thúc, mọi phiên bị thu hồi. Không khôi phục được; tên đăng nhập không dùng lại được. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Làm mất super admin cuối: IDENTITY-4095 (409).",
+        "operationId": "deleteUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Xóa người dùng (xóa mềm)",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "description": "Cần quyền user:read. Người đã xóa: IDENTITY-4041 (404).",
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserDetailResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Chi tiết người dùng và các lần gán role",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "description": "Cần quyền user:update. Thay cả ba trường: bỏ trống là xóa. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Email trùng: IDENTITY-4091 (409). Người khác vừa sửa: IDENTITY-4094 (409).",
+        "operationId": "updateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Sửa email, điện thoại, họ tên",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/mfa": {
+      "get": {
+        "description": "Cần quyền mfa:read. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "getUserMfa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseMfaStatusResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Trạng thái MFA của người dùng",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/mfa/requirement": {
+      "put": {
+        "description": "Cần quyền mfa:require. Bật thì lần đăng nhập sau người kia phải đăng ký MFA (nếu chưa có). Người khác vừa sửa: IDENTITY-4094 (409). Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "setUserMfaRequirement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaRequirementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Bắt hay bỏ bắt người dùng bật MFA",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/mfa/reset": {
+      "post": {
+        "description": "Cần quyền mfa:reset. Xóa MFA và mọi mã khôi phục, đăng xuất mọi phiên. Lần đăng nhập sau: bị bắt buộc thì đăng ký lại, không thì chỉ cần mật khẩu. Không đổi mật khẩu. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). MFA của hệ thống tắt: IDENTITY-4046 (404).",
+        "operationId": "resetUserMfa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Khôi phục MFA (người dùng mất điện thoại)",
+        "tags": [
+          "MFA"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/password": {
+      "post": {
+        "description": "Cần quyền user:reset-password. Mọi phiên của người kia bị thu hồi. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Mật khẩu không đạt: IDENTITY-4002 (400).",
+        "operationId": "setUserPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Đặt mật khẩu mới",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/roles": {
+      "get": {
+        "description": "Cần quyền user:read. Mới nhất trước.",
+        "operationId": "listUserRoles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListRoleAssignmentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Mọi lần gán role của người dùng (kể cả đã hết hạn)",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "description": "Cần quyền user:assign-role, và người gọi phải đang có mọi quyền của role đó, nếu không: IDENTITY-4031 (403). Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Quyền hiệu lực của người dùng cập nhật ngay (cache bị xóa).",
+        "operationId": "assignRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseAssignmentResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Gán role cho người dùng",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/roles/{assignmentId}": {
+      "delete": {
+        "description": "Cần quyền user:assign-role và đang có mọi quyền của role bị thu hồi. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Lần gán không thuộc người dùng này: IDENTITY-4044 (404). Làm mất super admin cuối: IDENTITY-4095 (409).",
+        "operationId": "revokeRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assignmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Thu hồi một lần gán role",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/sessions": {
+      "delete": {
+        "description": "Cần quyền session:revoke. Access token đã phát còn dùng được tối đa 5 phút. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404).",
+        "operationId": "revokeUserSessions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Đăng xuất người dùng khỏi mọi thiết bị",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "description": "Cần quyền session:read. Mới nhất trước.",
+        "operationId": "listUserSessions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Phiên đang mở của người dùng",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/status": {
+      "put": {
+        "description": "Cần quyền user:change-status. Khóa hay tắt thì mọi phiên của người kia bị thu hồi. Người kia phải là cấp dưới và không phải chính mình: IDENTITY-4032 (403). Người đã xóa hoặc không tồn tại: IDENTITY-4041 (404). Trạng thái khác: IDENTITY-4004 (400). Làm mất super admin cuối: IDENTITY-4095 (409).",
+        "operationId": "changeUserStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Yêu cầu không hợp lệ"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Thiếu hoặc sai JWT"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Không đủ quyền"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Lỗi hệ thống"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dịch vụ tạm thời không dùng được, thử lại sau"
+          }
+        },
+        "summary": "Đổi trạng thái: ACTIVE, INACTIVE, LOCKED",
+        "tags": [
+          "Users"
+        ]
+      }
     }
   },
   "security": [
@@ -1011,8 +5350,16 @@
   ],
   "tags": [
     {
+      "description": "Danh mục quyền và nhật ký kiểm toán",
+      "name": "Audit"
+    },
+    {
       "description": "Đăng nhập, làm mới và đăng xuất",
       "name": "Auth"
+    },
+    {
+      "description": "Xác thực hai lớp",
+      "name": "MFA"
     },
     {
       "description": "Người đang đăng nhập",
@@ -1021,6 +5368,14 @@
     {
       "description": "Đơn hàng",
       "name": "Orders"
+    },
+    {
+      "description": "Quản trị role",
+      "name": "Roles"
+    },
+    {
+      "description": "Quản trị người dùng",
+      "name": "Users"
     }
   ]
 }

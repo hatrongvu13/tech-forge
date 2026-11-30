@@ -1,0 +1,113 @@
+{
+  "$comment": "Kịch bản kiểm hành vi đăng nhập/làm mới token. Mỗi app tự viết bộ chạy kịch bản trên máy chủ giả và phải đạt đúng 'expect'. Mô tả đầy đủ ở auth-flow.md.",
+  "format": {
+    "start": "anonymous | {accessToken, expiresInSeconds}: trạng thái ban đầu của client",
+    "server": "danh sách luật, luật khớp đầu tiên thắng. when='METHOD /đường-dẫn'; bearer (tùy chọn) = chỉ khớp khi header Authorization là Bearer <giá trị>. respond.status/code; respond.issues = access token mới cấp (refresh/login thành công, hạn 300 giây)",
+    "calls": "các lời gọi chạy ĐỒNG THỜI; count = số lần gọi cùng lúc",
+    "results": "mỗi lời gọi cho một chuỗi: 'ok' | 'api:<status>:<code>' | 'sessionExpired'",
+    "requests": "số request máy chủ giả nhận được theo 'METHOD /đường-dẫn' (không liệt kê = không kiểm)",
+    "sessionLost": "số lần client báo mất phiên (đưa người dùng về màn đăng nhập)"
+  },
+  "scenarios": [
+    {
+      "name": "ba lời gọi cùng gặp 401 chỉ làm mới một lần",
+      "start": { "accessToken": "A1", "expiresInSeconds": 300 },
+      "server": [
+        { "when": "GET /api/v1/orders", "bearer": "A1", "respond": { "status": 401, "code": "COMMON-4010" } },
+        { "when": "GET /api/v1/orders", "bearer": "A2", "respond": { "status": 200 } },
+        { "when": "POST /api/v1/auth/refresh", "respond": { "status": 200, "issues": "A2" } }
+      ],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 3 }],
+      "expect": {
+        "results": ["ok", "ok", "ok"],
+        "requests": { "POST /api/v1/auth/refresh": 1, "GET /api/v1/orders": 6 },
+        "sessionLost": 0,
+        "finalState": "authenticated"
+      }
+    },
+    {
+      "name": "refresh bị từ chối thì mất phiên đúng một lần",
+      "start": { "accessToken": "A1", "expiresInSeconds": 300 },
+      "server": [
+        { "when": "GET /api/v1/orders", "respond": { "status": 401, "code": "COMMON-4010" } },
+        { "when": "POST /api/v1/auth/refresh", "respond": { "status": 401, "code": "IDENTITY-4012" } }
+      ],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 3 }],
+      "expect": {
+        "results": ["sessionExpired", "sessionExpired", "sessionExpired"],
+        "requests": { "POST /api/v1/auth/refresh": 1 },
+        "sessionLost": 1,
+        "finalState": "anonymous"
+      }
+    },
+    {
+      "name": "máy chủ lỗi khi làm mới thì giữ phiên, không đăng xuất",
+      "start": { "accessToken": "A1", "expiresInSeconds": 300 },
+      "server": [
+        { "when": "GET /api/v1/orders", "respond": { "status": 401, "code": "COMMON-4010" } },
+        { "when": "POST /api/v1/auth/refresh", "respond": { "status": 503, "code": "COMMON-5030" } }
+      ],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 2 }],
+      "expect": {
+        "results": ["api:503:COMMON-5030", "api:503:COMMON-5030"],
+        "requests": { "POST /api/v1/auth/refresh": 1 },
+        "sessionLost": 0,
+        "finalState": "authenticated"
+      }
+    },
+    {
+      "name": "403 không làm mới token",
+      "start": { "accessToken": "A1", "expiresInSeconds": 300 },
+      "server": [{ "when": "GET /api/v1/orders", "respond": { "status": 403, "code": "COMMON-4030" } }],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 1 }],
+      "expect": {
+        "results": ["api:403:COMMON-4030"],
+        "requests": { "POST /api/v1/auth/refresh": 0, "GET /api/v1/orders": 1 },
+        "sessionLost": 0,
+        "finalState": "authenticated"
+      }
+    },
+    {
+      "name": "chỉ thử lại một lần sau khi làm mới",
+      "start": { "accessToken": "A1", "expiresInSeconds": 300 },
+      "server": [
+        { "when": "GET /api/v1/orders", "respond": { "status": 401, "code": "COMMON-4010" } },
+        { "when": "POST /api/v1/auth/refresh", "respond": { "status": 200, "issues": "A2" } }
+      ],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 1 }],
+      "expect": {
+        "results": ["api:401:COMMON-4010"],
+        "requests": { "POST /api/v1/auth/refresh": 1, "GET /api/v1/orders": 2 },
+        "sessionLost": 0,
+        "finalState": "authenticated"
+      }
+    },
+    {
+      "name": "token sắp hết hạn thì làm mới trước khi gọi",
+      "start": { "accessToken": "A1", "expiresInSeconds": 10 },
+      "server": [
+        { "when": "GET /api/v1/orders", "bearer": "A2", "respond": { "status": 200 } },
+        { "when": "POST /api/v1/auth/refresh", "respond": { "status": 200, "issues": "A2" } }
+      ],
+      "calls": [{ "do": "GET /api/v1/orders", "count": 1 }],
+      "expect": {
+        "results": ["ok"],
+        "requests": { "POST /api/v1/auth/refresh": 1, "GET /api/v1/orders": 1 },
+        "sessionLost": 0,
+        "finalState": "authenticated"
+      }
+    },
+    {
+      "name": "đăng nhập sai không kích hoạt làm mới",
+      "start": "anonymous",
+      "server": [{ "when": "POST /api/v1/auth/login", "respond": { "status": 401, "code": "IDENTITY-4011" } }],
+      "calls": [{ "do": "POST /api/v1/auth/login", "count": 1 }],
+      "expect": {
+        "results": ["api:401:IDENTITY-4011"],
+        "requests": { "POST /api/v1/auth/refresh": 0 },
+        "sessionLost": 0,
+        "finalState": "anonymous"
+      }
+    }
+  ]
+}

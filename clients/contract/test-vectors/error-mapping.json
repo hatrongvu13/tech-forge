@@ -1,0 +1,153 @@
+{
+  "$comment": "Cách client biến phản hồi lỗi thành lỗi hiển thị. Mỗi app (Web, Android) phải cho ra cùng kết quả. messageKey tra trong strings.json; kind: 'api' = máy chủ trả BaseResponse, 'network' = không có phản hồi, 'timeout' = quá hạn.",
+  "cases": [
+    {
+      "name": "mã lỗi đã biết",
+      "response": {
+        "status": 401,
+        "body": {
+          "traceId": "t1",
+          "code": "IDENTITY-4011",
+          "message": "Invalid username or password"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 401,
+        "code": "IDENTITY-4011",
+        "traceId": "t1",
+        "messageKey": "errors.IDENTITY-4011"
+      }
+    },
+    {
+      "name": "bị khóa tạm khi đăng nhập sai nhiều lần",
+      "response": {
+        "status": 429,
+        "body": {
+          "traceId": "t2",
+          "code": "IDENTITY-4291",
+          "message": "Too many failed attempts, try again later"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 429,
+        "code": "IDENTITY-4291",
+        "traceId": "t2",
+        "messageKey": "errors.IDENTITY-4291"
+      }
+    },
+    {
+      "name": "mã MFA sai hoặc đã dùng",
+      "response": {
+        "status": 401,
+        "body": {
+          "traceId": "t9",
+          "code": "IDENTITY-4013",
+          "message": "Invalid verification code"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 401,
+        "code": "IDENTITY-4013",
+        "traceId": "t9",
+        "messageKey": "errors.IDENTITY-4013"
+      }
+    },
+    {
+      "name": "thiếu quyền",
+      "response": {
+        "status": 403,
+        "body": {
+          "traceId": "t3",
+          "code": "COMMON-4030",
+          "message": "Forbidden"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 403,
+        "code": "COMMON-4030",
+        "traceId": "t3",
+        "messageKey": "errors.COMMON-4030"
+      }
+    },
+    {
+      "name": "mã lỗi lạ dùng thông báo mặc định nhưng vẫn giữ mã",
+      "response": {
+        "status": 409,
+        "body": {
+          "traceId": "t4",
+          "code": "SOMETHING-9999",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 409,
+        "code": "SOMETHING-9999",
+        "traceId": "t4",
+        "messageKey": "errors.default"
+      }
+    },
+    {
+      "name": "503 từ Gateway",
+      "response": {
+        "status": 503,
+        "body": {
+          "traceId": "t5",
+          "code": "COMMON-5030",
+          "message": "Service unavailable"
+        }
+      },
+      "expect": {
+        "kind": "api",
+        "status": 503,
+        "code": "COMMON-5030",
+        "traceId": "t5",
+        "messageKey": "errors.COMMON-5030"
+      }
+    },
+    {
+      "name": "phản hồi lỗi không phải JSON BaseResponse (ví dụ trang lỗi của proxy)",
+      "response": {
+        "status": 502,
+        "rawBody": "<html>Bad Gateway</html>"
+      },
+      "expect": {
+        "kind": "api",
+        "status": 502,
+        "code": null,
+        "traceId": null,
+        "messageKey": "errors.default"
+      }
+    },
+    {
+      "name": "không có phản hồi (mất mạng)",
+      "response": {
+        "networkError": true
+      },
+      "expect": {
+        "kind": "network",
+        "status": 0,
+        "code": null,
+        "traceId": null,
+        "messageKey": "errors.network"
+      }
+    },
+    {
+      "name": "quá hạn chờ",
+      "response": {
+        "timeout": true
+      },
+      "expect": {
+        "kind": "timeout",
+        "status": 0,
+        "code": null,
+        "traceId": null,
+        "messageKey": "errors.timeout"
+      }
+    }
+  ]
+}

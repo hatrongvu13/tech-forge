@@ -16,6 +16,14 @@ python3 clients/contract/tools/merge_openapi.py
 Test xuất spec từng service vào `target/openapi/`. Script gộp thành `openapi.json` và dừng nếu trùng đường dẫn,
 trùng `operationId`, hai schema cùng tên khác nội dung, hoặc có `$ref` hỏng. Cần commit `openapi.json` cùng thay đổi API.
 
+## Sinh mã cho client
+
+```bash
+python3 clients/contract/tools/gen_tokens.py web      # CSS cho web
+python3 clients/contract/tools/gen_android.py         # Kotlin cho Android (kiểu dữ liệu, màu, chuỗi)
+(cd clients/web && npm run gen)                       # kiểu TypeScript, chuỗi, CSS cho web
+```
+
 ## Quy ước
 
 - Mọi phản hồi thành công: `BaseResponse {traceId, code, message, data}`. Lỗi: `ErrorResponse` (400, 401, 403, 500, 503).
