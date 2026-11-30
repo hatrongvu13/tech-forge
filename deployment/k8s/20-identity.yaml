@@ -1,0 +1,173 @@
+# identity-service: đăng nhập, phát JWT, quản trị người dùng và role, gRPC lấy quyền.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/name: identity-service
+    app.kubernetes.io/part-of: tech-forge
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0 # cập nhật cuốn chiếu không giảm số pod sẵn sàng
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: identity-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: identity-service
+        app.kubernetes.io/part-of: tech-forge
+    spec:
+      # Lớn hơn preStop (10 giây) + tắt êm của Spring (30 giây) + gRPC shutdown (tối đa 30 giây chạy song song)
+      terminationGracePeriodSeconds: 60
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001 # để người dùng 10001 đọc được tệp khóa trong Secret (mode 0440)
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway # rải ra các node nếu được, không chặn khi cụm nhỏ
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: identity-service
+      containers:
+        - name: identity-service
+          image: ghcr.io/hatrongvu13/identity-service:0.0.1-SNAPSHOT
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: management, containerPort: 8081}
+            - {name: grpc, containerPort: 9090}
+          envFrom:
+            - configMapRef:
+                name: tech-forge-config
+          env:
+            - {name: IDENTITY_DB_URL, value: "jdbc:postgresql://postgres:5432/identity"}
+            - {name: IDENTITY_DB_USER, value: identity}
+            - name: IDENTITY_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: identity-db, key: password}}
+            - name: SPRING_DATA_REDIS_PASSWORD
+              valueFrom: {secretKeyRef: {name: redis, key: password}}
+            # Khóa ký JWT (JWKS có phần riêng), gắn từ Secret. Sinh bằng tools/gen_jwks.mjs.
+            - {name: IDENTITY_JWT_KEYS_LOCATION, value: "file:/etc/identity/keys/jwks.json"}
+            # Khóa MFA (mã hóa secret TOTP, HMAC mã khôi phục). Chỉ đọc khi IDENTITY_MFA_ENABLED=true; khi đó thiếu
+            # Secret thì identity không khởi động. Sinh bằng tools/gen_mfa_keys.mjs.
+            - {name: IDENTITY_MFA_KEYS_LOCATION, value: "file:/etc/identity/mfa/mfa-keys.json"}
+            # Chỉ dùng lần đầu để tạo quản trị viên, rồi bỏ khỏi Secret. Secret không bắt buộc (optional).
+            - name: IDENTITY_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: identity-bootstrap, key: admin-password, optional: true}}
+            # TẠM THỜI: đăng ký danh mục quyền chưa có mTLS nên tin tên service trong yêu cầu. Chỉ chấp nhận được vì
+            # NetworkPolicy chỉ cho gateway và order gọi tới cổng gRPC. Thay bằng mTLS trước khi mở rộng (docs/trien-khai-kubernetes.md).
+            - {name: IDENTITY_CATALOG_TRUST_REQUEST_BODY, value: "true"}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: management}
+            periodSeconds: 5
+            failureThreshold: 36 # tối đa 3 phút để khởi động (Flyway, kết nối DB)
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: management}
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: management}
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"] # chờ Service gỡ pod khỏi danh sách đích rồi mới bắt đầu tắt
+          resources:
+            requests: {cpu: 250m, memory: 768Mi}
+            limits: {cpu: "1", memory: 1Gi} # JVM dùng 75% bộ nhớ giới hạn (-XX:MaxRAMPercentage trong image)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: jwt-keys, mountPath: /etc/identity/keys, readOnly: true}
+            - {name: mfa-keys, mountPath: /etc/identity/mfa, readOnly: true}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: jwt-keys
+          secret:
+            secretName: identity-jwt-keys
+            defaultMode: 288 # = 0440 (bát phân); viết thập phân để mọi bộ đọc YAML hiểu giống nhau
+        - name: mfa-keys
+          secret:
+            secretName: identity-mfa-keys
+            optional: true # MFA mặc định tắt: chưa có Secret vẫn chạy được
+            defaultMode: 288
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/name: identity-service
+    app.kubernetes.io/part-of: tech-forge
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: identity-service
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# Service "headless": DNS trả về địa chỉ từng pod để client gRPC tự chia tải round_robin giữa các pod.
+# (ClusterIP thường sẽ ghim cả kết nối HTTP/2 dài hạn vào một pod.)
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service-grpc
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/name: identity-service
+    app.kubernetes.io/part-of: tech-forge
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: identity-service
+  ports:
+    - {name: grpc, port: 9090, targetPort: grpc}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: identity-service
+  namespace: tech-forge
+spec:
+  minAvailable: 1 # bảo trì node không được hạ cùng lúc mọi pod
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: identity-service
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: identity-service
+  namespace: tech-forge
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: identity-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

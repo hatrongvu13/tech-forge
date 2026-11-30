@@ -1,0 +1,107 @@
+# CHỈ ĐỂ THỬ (kind, minikube). Môi trường thật dùng PostgreSQL được quản lý, có sao lưu và nhiều bản sao.
+#
+# Trước khi áp dụng file này, tạo ConfigMap chứa tập lệnh khởi tạo từ MỘT nguồn duy nhất (cùng tệp mà compose dùng),
+# và các Secret mật khẩu (xem examples/secrets.example.yaml: postgres-admin, identity-db, order-db):
+#   kubectl -n tech-forge create configmap postgres-init --from-file=10-init.sh=deployment/docker/postgres-init.sh
+# Tập lệnh tạo hai DB (identity, orders), mỗi DB một user riêng chỉ vào được DB của mình. Chỉ chạy khi thư mục dữ liệu còn trống.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/part-of: tech-forge
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+        app.kubernetes.io/part-of: tech-forge
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - {name: POSTGRES_USER, value: postgres}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-admin, key: password}}
+            - name: IDENTITY_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: identity-db, key: password}}
+            - name: ORDER_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: order-db, key: password}}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
+            defaultMode: 365 # = 0555 (bát phân): tập lệnh phải chạy được
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: tech-forge
+spec:
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  namespace: tech-forge
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: identity-service
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-service
+      ports:
+        - {protocol: TCP, port: 5432}

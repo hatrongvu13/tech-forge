@@ -1,0 +1,13 @@
+{
+	"name": "k8s-manifest-tools",
+	"private": true,
+	"type": "module",
+	"description": "Công cụ kiểm manifest Kubernetes của tech-forge. Chỉ dùng khi phát triển.",
+	"scripts": {
+		"check": "node check_manifests.mjs",
+		"test": "node --test"
+	},
+	"dependencies": {
+		"yaml": "2.9.1"
+	}
+}

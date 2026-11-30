@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tech-forge
+  labels:
+    app.kubernetes.io/part-of: tech-forge
+    # Pod Security Standards: từ chối pod chạy root hay đặc quyền
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

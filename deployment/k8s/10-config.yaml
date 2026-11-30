@@ -1,0 +1,35 @@
+# Cấu hình KHÔNG bí mật dùng chung. Bí mật (mật khẩu, khóa ký) nằm trong Secret, xem examples/secrets.example.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tech-forge-config
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/part-of: tech-forge
+data:
+  # Cổng chuẩn cho mọi pod: 8080 API, 8081 quản trị (probe), 9090 gRPC. Khớp ports trong cấu hình Jib.
+  SERVER_PORT: "8080"
+  HTV_GRPC_SERVER_PORT: "9090"
+  # Lấy mẫu trace 10% trong môi trường thật (mặc định của starter là 100% khi không chạy profile "prod")
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0.1"
+
+  # Redis (cache quyền, đếm đăng nhập sai). Mật khẩu: Secret "redis", khóa "password".
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+
+  # JWT. IDENTITY_JWT_ISSUER phải KHỚP địa chỉ công khai của hệ thống (giá trị claim "iss").
+  IDENTITY_JWT_ISSUER: "https://api.tech-forge.example"
+  IDENTITY_JWT_AUDIENCE: "tech-forge-api"
+
+  # MFA (xác thực hai lớp) mặc định TẮT. Bật: tạo Secret identity-mfa-keys trước, rồi đặt "true".
+  IDENTITY_MFA_ENABLED: "false"
+  IDENTITY_MFA_ISSUER_NAME: "Tech Forge"
+
+  # Địa chỉ nội bộ qua DNS của Kubernetes. "dns:///" + Service headless để gRPC chia tải round_robin giữa các pod.
+  IDENTITY_JWKS_URI: "http://identity-service:8080/.well-known/jwks.json"
+  IDENTITY_GRPC_ADDRESS: "dns:///identity-service-grpc:9090"
+  IDENTITY_URI: "http://identity-service:8080"
+  ORDER_URI: "http://order-service:8080"
+
+  # Web app được gọi API từ nguồn nào (CORS). Điền đúng địa chỉ thật, không dùng "*".
+  GATEWAY_CORS_ORIGINS: "https://app.tech-forge.example"

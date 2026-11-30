@@ -1,0 +1,30 @@
+# Điểm vào duy nhất từ ngoài: chỉ Gateway. Identity không công khai trực tiếp: đăng nhập và JWKS đã đi qua Gateway.
+# Cần một Ingress controller (ví dụ ingress-nginx) và chứng chỉ TLS. Ingress nginx bật HTTP/2 khi có TLS:
+# điều này mang lại phần lớn lợi ích hiệu năng mà ta từng tính từ gRPC (xem docs/u4-grpc-vs-rest.md).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gateway
+  namespace: tech-forge
+  labels:
+    app.kubernetes.io/part-of: tech-forge
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # cert-manager.io/cluster-issuer: letsencrypt   # bỏ chú thích nếu dùng cert-manager
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.tech-forge.example]
+      secretName: tech-forge-tls
+  rules:
+    - host: api.tech-forge.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port:
+                  name: http
