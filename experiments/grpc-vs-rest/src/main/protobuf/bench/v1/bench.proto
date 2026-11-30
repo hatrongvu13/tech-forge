@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package bench.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_package = "com.htv.bench.v1";
+
+// Cùng các trường với OrderView của REST (clients/contract/openapi.json), để so công bằng.
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  NEW = 1;
+  PAID = 2;
+  CANCELLED = 3;
+}
+
+message Order {
+  string id = 1;
+  string code = 2;
+  Status status = 3;
+  double total_amount = 4;
+  string currency = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message ListOrdersRequest {
+  int32 limit = 1;
+  string cursor = 2;
+}
+
+message ListOrdersResponse {
+  repeated Order items = 1;
+  string next_cursor = 2;
+}
+
+service OrderBench {
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+}

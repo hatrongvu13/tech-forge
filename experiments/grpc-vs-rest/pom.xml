@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.htv</groupId>
+        <artifactId>tech-forge-parent</artifactId>
+        <version>${revision}</version>
+        <relativePath>../../platform/parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>grpc-vs-rest</artifactId>
+    <name>grpc-vs-rest</name>
+    <description>Thí nghiệm U4: đo REST + JSON so với gRPC + Protobuf cho API danh sách. Chỉ để học và đo, không triển khai.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-protobuf</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty-shaded</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+        </dependency>
+        <!-- Máy chủ REST giống order-service thật (Tomcat nhúng, có HTTP/2). Phiên bản do Spring Boot BOM quản lý. -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+        </dependency>
+        <!-- Client giống app Android (OkHttp, HTTP/2). OkHttp 5 trên Maven dùng artifact -jvm; Boot 4 không quản lý OkHttp nên ghim phiên bản ổn định mới nhất
+             tra từ maven-metadata của Maven Central; chỉ dùng trong module thí nghiệm này. -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp-jvm</artifactId>
+            <version>5.5.1</version>
+        </dependency>
+        <!-- Cùng thư viện JSON với các service (Spring Boot 4 dùng Jackson 3) -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.github.ascopes</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
