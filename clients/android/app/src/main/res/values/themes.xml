@@ -1,0 +1,4 @@
+<resources>
+    <!-- Giao diện thật do Compose vẽ (Theme.kt); đây chỉ là nền cửa sổ lúc khởi động. -->
+    <style name="Theme.TechForge" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
